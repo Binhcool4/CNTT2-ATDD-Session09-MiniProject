@@ -96,6 +96,20 @@ function cmdReturn(args) {
   return { code: 0, lines: [`Đã trả phiếu ${loan.code}: ${loan.book} của ${loan.reader}${suffix}`] };
 }
 
+function cmdOverdue() {
+  const now = today();
+  const loans = readData('loans')
+    .filter(l => l.return_date === null && l.due_date < now)
+    .sort((a, b) => a.due_date.localeCompare(b.due_date) || a.code.localeCompare(b.code));
+
+  if (!loans.length) return { code: 0, lines: ['Không có phiếu quá hạn'] };
+  const lines = loans.map(l => {
+    const late = daysBetween(l.due_date, now);
+    return `${l.code} | ${l.book} | ${l.reader} | hạn ${formatDate(l.due_date)} | trễ ${late} ngày`;
+  });
+  return { code: 0, lines };
+}
+
 module.exports = {
   normalizeCode,
   countAvailable,
@@ -104,4 +118,5 @@ module.exports = {
   nextLoanCode,
   cmdBorrow,
   cmdReturn,
+  cmdOverdue,
 };
