@@ -6,9 +6,10 @@ const USAGE = [
   '  node src/app.js borrow <mã sách> <mã bạn đọc>   tạo phiếu mượn, hạn trả sau 14 ngày',
   '  node src/app.js return <mã phiếu>               trả sách',
   '  node src/app.js overdue                         phiếu quá hạn chưa trả',
+  '  node src/app.js find <từ khóa>                  tìm sách theo tên hoặc tác giả',
 ];
 
-const { cmdBooks, cmdBorrow, cmdReturn, cmdOverdue } = require('./library');
+const { cmdBooks, cmdBorrow, cmdReturn, cmdOverdue, cmdFind } = require('./library');
 
 // Chạy một lệnh. params: mảng chữ sau "node src/app.js", ví dụ ['borrow', 'S03', 'BD05'].
 // Trả { code: mã thoát, lines: các dòng in ra màn hình (console.log), errors: các dòng báo lỗi (console.error) }.
@@ -18,6 +19,7 @@ function run(params) {
   if (cmd === 'borrow') return cmdBorrow(args);
   if (cmd === 'return') return cmdReturn(args);
   if (cmd === 'overdue') return cmdOverdue();
+  if (cmd === 'find') return cmdFind(args);
   return { code: 1, errors: USAGE };
 }
 

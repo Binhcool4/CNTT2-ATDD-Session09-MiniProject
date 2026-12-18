@@ -5,6 +5,7 @@
 - `npm test`: chạy bộ test hợp đồng (`test/contract.test.js`).
 - `node scripts/try.js books`: chạy thử lệnh trên bản sao dữ liệu với hôm nay là `2026-12-18`, không làm đổi `data/`.
 - `node scripts/try.js borrow S03 BD05 + books`: chạy nhiều lệnh nối tiếp trên cùng một bản sao dữ liệu.
+- `node scripts/try.js find mang`: tìm sách theo từ khóa tên sách hoặc tác giả (không dấu).
 - `node src/app.js <lệnh> [tham số]`: chạy trực tiếp CLI (chỉ dùng khi đã hiểu rõ tác động lên `data/`).
 
 ## Cấu trúc thư mục
