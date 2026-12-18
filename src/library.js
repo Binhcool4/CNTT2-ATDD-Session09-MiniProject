@@ -1,5 +1,5 @@
 const { readData, writeData } = require('./store');
-const { today, addDays, formatDate } = require('./dates');
+const { today, addDays, daysBetween, formatDate } = require('./dates');
 
 function normalizeCode(s) {
   return String(s || '').trim().toUpperCase();
@@ -73,6 +73,29 @@ function cmdBorrow(args) {
   return { code: 0, lines: [`Đã tạo phiếu ${code}: ${book.code} cho ${reader.code}, hạn trả ${formatDate(dueDate)}`] };
 }
 
+function cmdReturn(args) {
+  const rawCode = String(args[0] || '').trim();
+  if (!rawCode) {
+    return { code: 1, errors: ['Cách dùng: node src/app.js return <mã phiếu>'] };
+  }
+
+  const loans = readData('loans');
+  const loan = loans.find(l => l.code === normalizeCode(rawCode));
+  if (!loan) return { code: 1, errors: [`Không có phiếu ${rawCode}`] };
+
+  if (loan.return_date !== null) {
+    return { code: 1, errors: [`Phiếu ${loan.code} đã trả ngày ${formatDate(loan.return_date)}`] };
+  }
+
+  const now = today();
+  loan.return_date = now;
+  writeData('loans', loans);
+
+  const late = daysBetween(loan.due_date, now);
+  const suffix = late > 0 ? ` (trễ ${late} ngày)` : '';
+  return { code: 0, lines: [`Đã trả phiếu ${loan.code}: ${loan.book} của ${loan.reader}${suffix}`] };
+}
+
 module.exports = {
   normalizeCode,
   countAvailable,
@@ -80,4 +103,5 @@ module.exports = {
   cmdBooks,
   nextLoanCode,
   cmdBorrow,
+  cmdReturn,
 };
